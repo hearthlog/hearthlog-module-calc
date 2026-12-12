@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "org.stor.calc",
   "package": "@hearthlog/module-calc",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "compatibility": {
     "moduleApi": 1
   },
