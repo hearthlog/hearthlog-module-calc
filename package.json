@@ -1,6 +1,6 @@
 {
   "name": "@hearthlog/module-calc",
-  "version": "1.0.17",
+  "version": "1.1.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
