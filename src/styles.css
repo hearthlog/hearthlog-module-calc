@@ -1,0 +1,222 @@
+/* Calculator's recipes: single-sheet scroll container, hero figures, stationary nudges, and stacked breakdown highlights. */
+
+.stor-calc-scroll {
+    min-width: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--stor-border-strong) transparent;
+}
+
+@media (min-width: 1024px) {
+    .stor-calc-scroll {
+        min-height: 0;
+        flex: 1;
+        overflow-y: auto;
+    }
+}
+
+.stor-calc-hero {
+    font-size: clamp(2.125rem, 5.2vw, 3.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.stor-calc-date-hero {
+    font-family: var(--stor-font-serif);
+    font-size: clamp(1.9rem, 4.6vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    font-optical-sizing: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.stor-calc-well {
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--stor-muted-text) 8%, var(--stor-surface));
+}
+
+.stor-calc-metric {
+    border-radius: 12px;
+    background: var(--stor-surface-muted);
+    padding: 12px 14px;
+}
+
+.stor-calc-meter {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--stor-surface-well);
+    box-shadow: var(--stor-well-inset);
+}
+
+.stor-calc-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width var(--stor-dur-3) var(--stor-ease-out), background-color var(--stor-dur-2) ease;
+}
+
+.stor-calc-stepper-btn {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    width: 44px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--stor-surface-raised);
+    box-shadow: var(--stor-elevation-2);
+    color: var(--stor-ink);
+    transition: background-color var(--stor-dur-1) ease, box-shadow var(--stor-dur-1) ease, transform var(--stor-dur-1) var(--stor-ease-out), color var(--stor-dur-1) ease;
+}
+
+.stor-calc-stepper-btn:hover:not(:disabled) {
+    box-shadow: var(--stor-control-shadow-hover);
+}
+
+.stor-calc-stepper-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.stor-calc-stepper-btn:focus-visible {
+    outline: 2px solid var(--stor-focus);
+    outline-offset: 2px;
+}
+
+.stor-calc-stepper-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+@media (min-width: 640px) and (pointer: fine) {
+    .stor-calc-stepper-btn {
+        height: 36px;
+        width: 36px;
+        border-radius: 10px;
+    }
+}
+
+.stor-calc-nudge {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--stor-surface-raised);
+    box-shadow: var(--stor-elevation-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--stor-ink);
+    white-space: nowrap;
+    transition: background-color var(--stor-dur-1) ease, box-shadow var(--stor-dur-1) ease, transform var(--stor-dur-1) var(--stor-ease-out), color var(--stor-dur-1) ease;
+}
+
+.stor-calc-nudge:hover:not(:disabled) {
+    box-shadow: var(--stor-control-shadow-hover);
+}
+
+.stor-calc-nudge:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.stor-calc-nudge:focus-visible {
+    outline: 2px solid var(--stor-focus);
+    outline-offset: 2px;
+}
+
+.stor-calc-nudge:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+    .stor-calc-nudge {
+        min-height: 44px;
+        padding: 0 14px;
+    }
+}
+
+.stor-calc-bar {
+    display: flex;
+    height: 14px;
+    align-items: center;
+    gap: 3px;
+    border-radius: 999px;
+    background: var(--stor-surface-muted);
+    padding: 2px;
+}
+
+.stor-calc-bar-seg {
+    height: 100%;
+    min-width: 6px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity var(--stor-dur-1) ease, transform var(--stor-dur-1) var(--stor-ease-out);
+}
+
+.stor-calc-bar-seg[data-active] {
+    transform: scaleY(1.25);
+}
+
+.stor-calc-bar-seg[data-dimmed] {
+    opacity: 0.3;
+}
+
+.stor-calc-bar-seg:focus-visible {
+    outline: 2px solid var(--stor-focus);
+    outline-offset: 2px;
+}
+
+.stor-calc-row {
+    border-radius: 10px;
+    transition: background-color var(--stor-dur-1) ease, opacity var(--stor-dur-1) ease;
+}
+
+.stor-calc-row[data-active] {
+    background: var(--stor-surface-hover);
+}
+
+.stor-calc-row[data-dimmed] {
+    opacity: 0.48;
+}
+
+.stor-calc-row:focus-visible {
+    outline: 2px solid var(--stor-focus);
+    outline-offset: -2px;
+}
+
+.stor-calc-holiday-row {
+    border-radius: 10px;
+    transition: background-color var(--stor-dur-1) ease;
+}
+
+.stor-calc-holiday-row:hover {
+    background: var(--stor-surface-hover);
+}
+
+.stor-calc-holiday-row:focus-visible {
+    outline: 2px solid var(--stor-focus);
+    outline-offset: -2px;
+}
+
+@media (prefers-contrast: more) {
+    .stor-calc-nudge,
+    .stor-calc-stepper-btn,
+    .stor-calc-meter {
+        outline: 1px solid var(--stor-border-strong);
+        outline-offset: -1px;
+    }
+}
+
+@media (forced-colors: active) {
+    .stor-calc-nudge,
+    .stor-calc-stepper-btn,
+    .stor-calc-meter,
+    .stor-calc-well,
+    .stor-calc-metric {
+        border: 1px solid CanvasText;
+    }
+}
