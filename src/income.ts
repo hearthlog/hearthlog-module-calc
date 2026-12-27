@@ -55,6 +55,41 @@ function ratio(value: number, total: number): number {
     return Math.max(0, Math.min(1, value / total));
 }
 
+export type TariffCapTone = 'default' | 'warning' | 'negative';
+
+export interface TariffCapStatus {
+    cap: number;
+    annualRevenue: number;
+    /** Annual revenue divided by the flat-rate cap (may exceed 1). */
+    ratio: number;
+    /** Clamped 0–1 bar fill proportion. */
+    fillRatio: number;
+    /** Headroom remaining under the cap (negative when exceeded). */
+    remaining: number;
+    /** Amount above the cap, or 0 when under. */
+    overBy: number;
+    tone: TariffCapTone;
+}
+
+/** Progress toward the Czech flat-rate annual revenue cap (2,000,000 Kč). */
+export function tariffCapStatus(annualRevenue: number, config: TaxConfig = taxConfig): TariffCapStatus {
+    const cap = config.maxTariff;
+    const safeRevenue = Number.isFinite(annualRevenue) && annualRevenue > 0 ? annualRevenue : 0;
+    const ratio = cap > 0 ? safeRevenue / cap : 0;
+    const remaining = cap - safeRevenue;
+    const overBy = Math.max(0, safeRevenue - cap);
+    const tone: TariffCapTone = overBy > 0 ? 'negative' : ratio >= 0.85 ? 'warning' : 'default';
+    return {
+        cap,
+        annualRevenue: safeRevenue,
+        ratio,
+        fillRatio: Math.max(0, Math.min(1, ratio)),
+        remaining,
+        overBy,
+        tone,
+    };
+}
+
 /** Monthly and annual take-home under the flat-rate regime. */
 export function calculateIncome(inputs: IncomeInputs, config: TaxConfig = taxConfig): IncomeResult {
     const summary = calculateSummary(inputs.mdCount, inputs.mdRate, config);

@@ -14,13 +14,12 @@ import {
     min,
     parseISO,
 } from 'date-fns';
-import { getCzechHolidayNames, getCzechHolidays, toLocalDateString } from "@hearthlog/czech";
+import { getCzechHolidayNames, toLocalDateString } from "@hearthlog/czech";
 
 /**
  * Date calculator: move a date by an amount of one unit, or count the days
  * between two dates. Working days skip weekends and Czech public holidays,
- * the same rules the Calendar uses. Nothing is saved; only the mode lives in
- * the URL.
+ * the same rules the Calendar uses.
  */
 
 export type DateMode = 'add' | 'subtract' | 'difference';
@@ -45,8 +44,13 @@ export const DATE_UNITS: readonly { value: DateUnit; label: string }[] = [
     { value: 'years', label: 'Years' },
 ];
 
+export function parseDateUnit(value: string | null): DateUnit {
+    return DATE_UNITS.find((unit) => unit.value === value)?.value ?? 'days';
+}
+
 export const DATE_AMOUNT_DEFAULT = 30;
 export const DATE_AMOUNT_MAX = 9999;
+export const DATE_AMOUNT_PRESETS = [7, 14, 30, 60, 90] as const;
 
 /** A `yyyy-MM-dd` value from a date picker as a local date, or null. */
 export function parseDateInput(value: string): Date | null {
@@ -63,6 +67,14 @@ export function validateDateAmount(amount: number | null | undefined): string | 
 /** The Czech public holiday on this date, or null. */
 export function czechHolidayName(date: Date): string | null {
     return getCzechHolidayNames(date.getFullYear()).get(toLocalDateString(date)) ?? null;
+}
+
+/** The closest working day before (direction -1) or after (direction 1) a given date. */
+export function nearestWorkingDay(from: Date, direction: 1 | -1): Date {
+    const day = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    do day.setDate(day.getDate() + direction);
+    while (isWeekend(day) || czechHolidayName(day));
+    return day;
 }
 
 /**
@@ -90,9 +102,46 @@ export function shiftDate(start: Date, amount: number, unit: DateUnit, direction
     }
 }
 
+export interface CzechHolidayEntry {
+    date: string;
+    name: string;
+    weekend: boolean;
+}
+
+export interface UpcomingCzechHoliday extends CzechHolidayEntry {
+    daysAway: number;
+}
+
+/** Next upcoming Czech public holidays starting on or after `from`. */
+export function upcomingCzechHolidays(from: Date, count = 6): UpcomingCzechHoliday[] {
+    const anchor = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    const anchorKey = toLocalDateString(anchor);
+    const seen = new Map<string, string>();
+    for (const year of [anchor.getFullYear(), anchor.getFullYear() + 1]) {
+        for (const [date, name] of getCzechHolidayNames(year)) {
+            if (date >= anchorKey && !seen.has(date)) seen.set(date, name);
+        }
+    }
+    return [...seen.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(0, count)
+        .map(([date, name]) => {
+            const parsed = parseISO(date);
+            return {
+                date,
+                name,
+                weekend: isWeekend(parsed),
+                daysAway: differenceInCalendarDays(parsed, anchor),
+            };
+        });
+}
+
 export interface DateDifference {
     days: number;
     workingDays: number;
+    weekendDays: number;
+    weekdayHolidayCount: number;
+    holidays: CzechHolidayEntry[];
 }
 
 /**
@@ -103,13 +152,29 @@ export interface DateDifference {
 export function dateDifference(first: Date, second: Date, includeEnd: boolean): DateDifference {
     const start = min([first, second]);
     const end = addDays(max([first, second]), includeEnd ? 1 : 0);
-    // differenceInBusinessDays counts weekdays from start up to, not including, end.
-    const weekdayHolidays = eachYearOfInterval({ start, end })
-        .flatMap((year) => [...getCzechHolidays(year.getFullYear())])
-        .map((value) => parseISO(value))
-        .filter((holiday) => !isWeekend(holiday) && !isBefore(holiday, start) && isBefore(holiday, end)).length;
+    const days = differenceInCalendarDays(end, start);
+    if (days <= 0) {
+        return { days: 0, workingDays: 0, weekendDays: 0, weekdayHolidayCount: 0, holidays: [] };
+    }
+    // differenceInBusinessDays counts weekdays in [start, end).
+    const businessDays = differenceInBusinessDays(end, start);
+    const weekendDays = Math.max(0, days - businessDays);
+    const seen = new Map<string, CzechHolidayEntry>();
+    for (const year of eachYearOfInterval({ start, end })) {
+        for (const [date, name] of getCzechHolidayNames(year.getFullYear())) {
+            const parsed = parseISO(date);
+            if (!isBefore(parsed, start) && isBefore(parsed, end) && !seen.has(date)) {
+                seen.set(date, { date, name, weekend: isWeekend(parsed) });
+            }
+        }
+    }
+    const holidays = [...seen.values()].sort((a, b) => a.date.localeCompare(b.date));
+    const weekdayHolidayCount = holidays.filter((holiday) => !holiday.weekend).length;
     return {
-        days: differenceInCalendarDays(end, start),
-        workingDays: differenceInBusinessDays(end, start) - weekdayHolidays,
+        days,
+        workingDays: Math.max(0, businessDays - weekdayHolidayCount),
+        weekendDays,
+        weekdayHolidayCount,
+        holidays,
     };
 }

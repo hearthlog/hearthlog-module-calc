@@ -6,14 +6,15 @@
   "exports": {
     "./hearthlog.module.json": "./hearthlog.module.json",
     "./pages/*.js": "./src/pages/*.ts",
-    "./pages/*.svelte": "./src/pages/*.svelte"
+    "./pages/*.svelte": "./src/pages/*.svelte",
+    "./styles.css": "./src/styles.css"
   },
   "dependencies": {
     "date-fns": "^4.4.0"
   },
   "peerDependencies": {
     "@hearthlog/czech": "^0.13.15",
-    "@hearthlog/sdk": "^0.13.15"
+    "@hearthlog/sdk": "^0.13.40"
   },
   "repository": {
     "type": "git",

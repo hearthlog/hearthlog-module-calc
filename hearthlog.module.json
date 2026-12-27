@@ -27,6 +27,22 @@
           "label": "Dates",
           "href": "/calc/dates"
         }
+      ],
+      "shortcuts": [
+        {
+          "id": "income-calculator",
+          "label": "Income calculator",
+          "subtitle": "Estimate monthly and yearly flat-rate take-home",
+          "keywords": "income salary take-home tax flat rate pausal day rate",
+          "href": "/calc"
+        },
+        {
+          "id": "date-calculator",
+          "label": "Date calculator",
+          "subtitle": "Shift dates by working days or measure date spans",
+          "keywords": "date days working days czech holidays difference add subtract",
+          "href": "/calc/dates"
+        }
       ]
     }
   ],
@@ -34,11 +50,14 @@
     {
       "path": "/calc",
       "page": "./src/pages/income.svelte",
-      "load": "./src/pages/income.ts"
+      "load": "./src/pages/income.ts",
+      "fitsScreen": true
     },
     {
       "path": "/calc/dates",
-      "page": "./src/pages/dates.svelte"
+      "page": "./src/pages/dates.svelte",
+      "fitsScreen": true
     }
-  ]
+  ],
+  "styles": "./src/styles.css"
 }
